@@ -19,6 +19,9 @@ class UserCreate(BaseModel):
 
 # Response Schema
 class UserResponse(BaseModel):
+    model_config = ConfigDict(
+        from_attributes=True
+    )
     id: int
     name: str
     email: str

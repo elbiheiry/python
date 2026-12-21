@@ -7,14 +7,14 @@ from database import SessionLocal
 # users: dict[int, UserResponse] = {}
 # next_user_id = 1
 
-async def get_users() -> list[UserResponse]:
+def get_users() -> list[User]:
     with SessionLocal() as db:
         statement = select(User)
         users = db.scalars(statement).all()
 
     return list(users)
 
-async def create_user(user: UserCreate) -> UserResponse:
+def create_user(user: UserCreate) -> User:
     # global next_user_id
 
     new_user = User(
@@ -34,32 +34,32 @@ async def create_user(user: UserCreate) -> UserResponse:
 
     return new_user
 
-async def search_users(name: str) -> list[UserResponse]:
+def search_users(name: str) -> list[User]:
     with SessionLocal() as db:
         statement = select(User).where(User.name.ilike(f"%{name}%"))
         users = db.scalars(statement).all()
 
     return list(users)
 
-async def get_user(user_id: int) -> UserResponse | None:
+def get_user(user_id: int) -> User | None:
     with SessionLocal() as db:
         user = db.get(User, user_id)
 
     return user
 
-async def update_user(user_id: int, updated_user: UserResponse) -> UserResponse | None:
+def update_user(user_id: int, updated_user: User) -> User | None:
     with SessionLocal() as db:
         user = db.get(User, user_id)
         if not user:
             return None
-        for key, value in updated_user.dict().items():
+        for key, value in updated_user.model_dump(exclude={"id"}).items():
             setattr(user, key, value)
         db.commit()
         db.refresh(user)
 
     return user
 
-async def delete_user(user_id: int) -> UserResponse | None:
+def delete_user(user_id: int) -> User | None:
     with SessionLocal() as db:
         user = db.get(User, user_id)
         if not user:
