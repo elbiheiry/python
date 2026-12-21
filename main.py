@@ -1,0 +1,41 @@
+from fastapi import FastAPI, Request
+from api.routes import users as user_routes
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+
+app = FastAPI(
+    title="FDE Journey API",
+    version="1.0.0"
+)
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError
+):
+    errors = []
+
+    for error in exc.errors():
+        errors.append({
+            "field": ".".join(str(x) for x in error["loc"][1:]),
+            "message": error["msg"],
+            "type": error["type"]
+        })
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "success": False,
+            "message": "Validation failed",
+            "errors": errors
+        }
+    )
+@app.get("/")
+async def root():
+    return {"message": "FDE API is running"}
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}
+
+app.include_router(user_routes.router, prefix="/users", tags=["users"])
