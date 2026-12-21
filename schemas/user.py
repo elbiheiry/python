@@ -1,8 +1,11 @@
-from pydantic import BaseModel, Field, EmailStr, StrictStr, field_validator 
+from pydantic import BaseModel, ConfigDict, Field, EmailStr, StrictStr, field_validator 
 from typing import Literal
 
 class UserCreate(BaseModel):
-    name: StrictStr = Field(min_length=3, max_length=100 , strip_whitespace=True)
+    model_config = ConfigDict(
+        str_strip_whitespace=True
+    )
+    name: StrictStr = Field(min_length=3, max_length=100)
     email: EmailStr
     age: int = Field(ge=18, le=100)
     gender: Literal["male", "female"]

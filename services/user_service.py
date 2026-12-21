@@ -1,3 +1,5 @@
+from fastapi import HTTPException
+
 from repositories import user_repository
 from schemas.user import UserCreate, UserResponse
 
@@ -14,6 +16,12 @@ async def get_user(user_id: int) -> UserResponse | None:
     return await user_repository.get_user(user_id)
 
 async def update_user(user_id: int, user: UserCreate) -> UserResponse | None:
+    existing_user = await get_user(user_id)
+    if existing_user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
     updated_user = UserResponse(
         id=user_id,
         name=user.name,

@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from api.routes import users as user_routes
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -29,6 +29,18 @@ async def validation_exception_handler(
             "message": "Validation failed",
             "errors": errors
         }
+    )
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request, exc):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "success": False,
+            "message": exc.detail,
+            "errors": None
+        },
+        headers=exc.headers
     )
 @app.get("/")
 async def root():

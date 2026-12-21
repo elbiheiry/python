@@ -60,11 +60,4 @@ async def delete_user(user_id: int):
     response_model=UserResponse
 )
 async def update_user(user_id: int, user: UserCreate):
-    existing_user = await user_service.get_user(user_id)
-    if existing_user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
-
     return await user_service.update_user(user_id, user)
