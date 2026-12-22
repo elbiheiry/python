@@ -47,7 +47,7 @@ def get_user(user_id: int) -> User | None:
 
     return user
 
-def update_user(user_id: int, updated_user: UserResponse) -> UserResponse | None:
+def update_user(user_id: int, updated_user: UserCreate) -> UserResponse | None:
     with SessionLocal() as db:
         user = db.get(User, user_id)
         if not user:
