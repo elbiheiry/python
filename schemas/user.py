@@ -17,6 +17,22 @@ class UserCreate(BaseModel):
 
         return value
 
+class UserUpdate(BaseModel):
+    model_config = ConfigDict(
+        str_strip_whitespace=True
+    )
+    name: StrictStr = Field(min_length=3, max_length=100)
+    email: EmailStr
+    age: int = Field(ge=18, le=100)
+    gender: Literal["male", "female"]
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        if any(char.isdigit() for char in value):
+            raise ValueError("Name cannot contain numbers")
+
+        return value
+
 # Response Schema
 class UserResponse(BaseModel):
     model_config = ConfigDict(

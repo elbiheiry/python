@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 
-from schemas.user import UserCreate, UserResponse
+from schemas.user import UserCreate,  UserUpdate
 from sqlalchemy import select
 from models.user import User
 from database import SessionLocal
@@ -48,7 +48,7 @@ def get_user(user_id: int) -> User | None:
 
     return user
 
-def update_user(user_id: int, updated_user: UserCreate) -> User | None:
+def update_user(user_id: int, updated_user: UserUpdate) -> User | None:
     
     with SessionLocal() as db:
         user = db.get(User, user_id)

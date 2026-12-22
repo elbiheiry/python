@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 
 from repositories import user_repository
-from schemas.user import UserCreate, UserResponse
+from schemas.user import UserCreate, UserUpdate, UserResponse
 from models.user import User
 
 def get_users() -> list[User]:
@@ -16,7 +16,7 @@ def search_users(name: str) -> list[User]:
 def get_user(user_id: int) -> User | None:
     return  user_repository.get_user(user_id)
 
-def update_user(user_id: int, user: UserCreate) -> User | None:
+def update_user(user_id: int, user: UserUpdate) -> User | None:
 
     updated_user = UserResponse(
         id=user_id,

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from schemas.user import UserCreate, UserResponse
+from schemas.user import UserCreate, UserUpdate, UserResponse
 from services import user_service
 
 router = APIRouter()
@@ -59,5 +59,5 @@ def delete_user(user_id: int):
     "/{user_id}",
     response_model=UserResponse
 )
-def update_user(user_id: int, user: UserCreate):
+def update_user(user_id: int, user: UserUpdate):
     return  user_service.update_user(user_id, user)
