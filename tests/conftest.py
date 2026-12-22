@@ -1,11 +1,15 @@
 import os
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, create_engine
+from sqlalchemy import create_engine, delete
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
-from database import Base, DATABASE_URL
+from database import DATABASE_URL
 from models.user import User
 from main import app
 from repositories import user_repository
@@ -22,15 +26,38 @@ def test_session_local():
             "and add its connection URL to your .env file."
         )
 
-    if test_database_url == DATABASE_URL:
+    if not DATABASE_URL:
+        pytest.fail("DATABASE_URL is not configured.")
+
+    development_url = make_url(DATABASE_URL)
+    testing_url = make_url(test_database_url)
+
+    if (
+        development_url.host == testing_url.host
+        and development_url.port == testing_url.port
+        and development_url.database == testing_url.database
+    ):
         pytest.fail(
             "TEST_DATABASE_URL must point to a separate database, "
             "not the development database."
         )
 
-    test_engine = create_engine(test_database_url)
+    # Run the same migrations used by development and production.
+    alembic_ini = Path(__file__).resolve().parents[1] / "alembic.ini"
+    alembic_cfg = Config(str(alembic_ini))
 
-    Base.metadata.create_all(bind=test_engine)
+    previous_alembic_url = os.environ.get("ALEMBIC_DATABASE_URL")
+    os.environ["ALEMBIC_DATABASE_URL"] = test_database_url
+
+    try:
+        command.upgrade(alembic_cfg, "head")
+    finally:
+        if previous_alembic_url is None:
+            os.environ.pop("ALEMBIC_DATABASE_URL", None)
+        else:
+            os.environ["ALEMBIC_DATABASE_URL"] = previous_alembic_url
+
+    test_engine = create_engine(test_database_url)
 
     TestSessionLocal = sessionmaker(
         bind=test_engine,
