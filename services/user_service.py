@@ -30,15 +30,7 @@ def update_user(user_id: int, user: UserUpdate) -> User | None:
             status_code=404,
             detail="User not found"
         )
-    updated_user = UserResponse(
-        id=user_id,
-        name=user.name,
-        email=user.email,
-        age=user.age,
-        gender=user.gender
-    )
-
-    return  user_repository.update_user(user_id, updated_user)
+    return  user_repository.update_user(user_id, user)
 
 def delete_user(user_id: int) -> User | None:
     db_user = user_repository.get_user(user_id)
