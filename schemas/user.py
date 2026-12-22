@@ -12,9 +12,7 @@ class UserCreate(BaseModel):
     @field_validator("name")
     @classmethod
     def validate_name(cls, value: str) -> str:
-        if any(char.isdigit() for char in value):
-            raise ValueError("Name cannot contain numbers")
-
+        name_contains_number(value)
         return value
 
 class UserUpdate(BaseModel):
@@ -28,9 +26,7 @@ class UserUpdate(BaseModel):
     @field_validator("name")
     @classmethod
     def validate_name(cls, value: str) -> str:
-        if any(char.isdigit() for char in value):
-            raise ValueError("Name cannot contain numbers")
-
+        name_contains_number(value)
         return value
 
 # Response Schema
@@ -43,3 +39,9 @@ class UserResponse(BaseModel):
     email: str
     age: int
     gender: Literal["male", "female"]
+
+
+def name_contains_number(name: str) -> bool:
+    if any(char.isdigit() for char in name):
+        raise ValueError("Name cannot contain numbers")
+    return False

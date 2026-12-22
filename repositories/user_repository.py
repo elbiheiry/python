@@ -52,11 +52,7 @@ def update_user(user_id: int, updated_user: UserUpdate) -> User | None:
     
     with SessionLocal() as db:
         user = db.get(User, user_id)
-        if not user:
-            raise HTTPException(
-                status_code=404,
-                detail="User not found"
-            )
+        
         for key, value in updated_user.model_dump(exclude={"id"}).items():
             setattr(user, key, value)
         db.commit()
