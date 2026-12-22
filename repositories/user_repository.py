@@ -1,13 +1,9 @@
-from fastapi import HTTPException
-
-from schemas.user import UserCreate,  UserUpdate
 from sqlalchemy import select
-from models.user import User
-from database import SessionLocal
 
-# Temporary storage
-# users: dict[int, UserResponse] = {}
-# next_user_id = 1
+from database import SessionLocal
+from models.user import User
+from schemas.user import UserCreate, UserUpdate
+
 
 def get_users() -> list[User]:
     with SessionLocal() as db:
@@ -16,10 +12,9 @@ def get_users() -> list[User]:
 
     return list(users)
 
-def create_user(user: UserCreate) -> User:
 
+def create_user(user: UserCreate) -> User:
     new_user = User(
-        # id=next_user_id,
         name=user.name,
         email=user.email,
         age=user.age,
@@ -31,9 +26,8 @@ def create_user(user: UserCreate) -> User:
         db.commit()
         db.refresh(new_user)
 
-    # next_user_id += 1
-
     return new_user
+
 
 def search_users(name: str) -> list[User]:
     with SessionLocal() as db:
@@ -42,27 +36,37 @@ def search_users(name: str) -> list[User]:
 
     return list(users)
 
+
 def get_user(user_id: int) -> User | None:
     with SessionLocal() as db:
         user = db.get(User, user_id)
 
     return user
 
+
 def update_user(user_id: int, updated_user: UserUpdate) -> User | None:
-    
     with SessionLocal() as db:
         user = db.get(User, user_id)
-        
-        for key, value in updated_user.model_dump(exclude={"id"}).items():
+
+        if user is None:
+            return None
+
+        for key, value in updated_user.model_dump().items():
             setattr(user, key, value)
+
         db.commit()
         db.refresh(user)
 
     return user
 
+
 def delete_user(user_id: int) -> User | None:
     with SessionLocal() as db:
         user = db.get(User, user_id)
+
+        if user is None:
+            return None
+
         db.delete(user)
         db.commit()
 
