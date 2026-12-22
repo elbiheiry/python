@@ -1,3 +1,5 @@
+from fastapi import HTTPException
+
 from schemas.user import UserCreate, UserResponse
 from sqlalchemy import select
 from models.user import User
@@ -15,7 +17,6 @@ def get_users() -> list[User]:
     return list(users)
 
 def create_user(user: UserCreate) -> User:
-    # global next_user_id
 
     new_user = User(
         # id=next_user_id,
@@ -47,11 +48,15 @@ def get_user(user_id: int) -> User | None:
 
     return user
 
-def update_user(user_id: int, updated_user: UserCreate) -> UserResponse | None:
+def update_user(user_id: int, updated_user: UserCreate) -> User | None:
+    
     with SessionLocal() as db:
         user = db.get(User, user_id)
         if not user:
-            return None
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
         for key, value in updated_user.model_dump(exclude={"id"}).items():
             setattr(user, key, value)
         db.commit()

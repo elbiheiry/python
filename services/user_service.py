@@ -16,13 +16,8 @@ def search_users(name: str) -> list[User]:
 def get_user(user_id: int) -> User | None:
     return  user_repository.get_user(user_id)
 
-def update_user(user_id: int, user: UserCreate) -> UserResponse | None:
-    existing_user =  get_user(user_id)
-    if existing_user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
+def update_user(user_id: int, user: UserCreate) -> User | None:
+
     updated_user = UserResponse(
         id=user_id,
         name=user.name,
