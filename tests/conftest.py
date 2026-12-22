@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, create_engine
 from sqlalchemy.orm import sessionmaker
 
-from database import Base
+from database import Base, DATABASE_URL
 from models.user import User
 from main import app
 from repositories import user_repository
@@ -20,6 +20,12 @@ def test_session_local():
             "TEST_DATABASE_URL is not configured. "
             "Create a separate PostgreSQL database named fde_journey_test "
             "and add its connection URL to your .env file."
+        )
+
+    if test_database_url == DATABASE_URL:
+        pytest.fail(
+            "TEST_DATABASE_URL must point to a separate database, "
+            "not the development database."
         )
 
     test_engine = create_engine(test_database_url)
