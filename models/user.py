@@ -33,3 +33,8 @@ class User(Base):
         String(10),
         nullable=False
     )
+
+    phone: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True
+    )
