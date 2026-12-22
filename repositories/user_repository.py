@@ -63,8 +63,6 @@ def update_user(user_id: int, updated_user: UserUpdate) -> User | None:
 def delete_user(user_id: int) -> User | None:
     with SessionLocal() as db:
         user = db.get(User, user_id)
-        if not user:
-            return None
         db.delete(user)
         db.commit()
 
