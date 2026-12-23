@@ -8,7 +8,7 @@ from schemas.user import UserCreate, UserUpdate
 
 class UserService(IUserService):
 
-    def __init__(self, repository: IUserRepository[User]):
+    def __init__(self, repository: IUserRepository):
         self.repository = repository
 
     def get_users(self) -> list[User]:
