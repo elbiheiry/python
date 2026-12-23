@@ -1,6 +1,6 @@
 from sqlalchemy import Integer, String, Identity
 from sqlalchemy.orm import Mapped, mapped_column
-
+from sqlalchemy.orm import relationship
 from database import Base
 
 
@@ -37,4 +37,9 @@ class User(Base):
     phone: Mapped[str | None] = mapped_column(
         String(20),
         nullable=True
+    )
+
+    posts: Mapped[list["Post"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan"
     )
