@@ -10,9 +10,9 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
 from database import DATABASE_URL
-from models.user import User
 from main import app
-from repositories import user_repository
+from models.user import User
+from core.dependencies import get_db
 
 
 @pytest.fixture(scope="session")
@@ -71,16 +71,21 @@ def test_session_local():
 
 
 @pytest.fixture
-def client(monkeypatch, test_session_local):
-    monkeypatch.setattr(
-        user_repository,
-        "SessionLocal",
-        test_session_local
-    )
-
+def client(test_session_local):
     with test_session_local() as db:
         db.execute(delete(User))
         db.commit()
 
-    with TestClient(app) as test_client:
-        yield test_client
+    def override_get_db():
+        with test_session_local() as db:
+            yield db
+
+    original_overrides = app.dependency_overrides.copy()
+    app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(original_overrides)
