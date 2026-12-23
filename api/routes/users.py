@@ -1,57 +1,58 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from core.dependencies import get_user_service
+from interfaces.user_service_interface import IUserService
 
 from schemas.user import UserCreate, UserUpdate, UserResponse
-from services import user_service
 
 
 router = APIRouter()
 
 
-@router.post(
-    "",
-    response_model=UserResponse,
-    status_code=201
-)
-def create_user(user: UserCreate):
-    return user_service.create_user(user)
+@router.post("", response_model=UserResponse, status_code=201)
+def create_user(
+    user: UserCreate,
+    service: IUserService = Depends(get_user_service)
+):
+    return service.create_user(user)
 
 
-@router.get(
-    "",
-    response_model=list[UserResponse]
-)
-def get_users():
-    return user_service.get_users()
+@router.get("", response_model=list[UserResponse])
+def get_users(
+    service: IUserService = Depends(get_user_service)
+):
+    return service.get_users()
 
 
-@router.get(
-    "/search",
-    response_model=list[UserResponse]
-)
-def search_users(name: str):
-    return user_service.search_users(name)
+@router.get("/search", response_model=list[UserResponse])
+def search_users(
+    name: str,
+    service: IUserService = Depends(get_user_service)
+):
+    return service.search_users(name)
 
 
-@router.get(
-    "/{user_id}",
-    response_model=UserResponse
-)
-def get_user(user_id: int):
-    return user_service.get_user(user_id)
+@router.get("/{user_id}", response_model=UserResponse)
+def get_user(
+    user_id: int,
+    service: IUserService = Depends(get_user_service)
+):
+    return service.get_user(user_id)
 
 
-@router.delete(
-    "/{user_id}",
-    status_code=204
-)
-def delete_user(user_id: int):
-    user_service.delete_user(user_id)
+@router.put("/{user_id}", response_model=UserResponse)
+def update_user(
+    user_id: int,
+    user: UserUpdate,
+    service: IUserService = Depends(get_user_service)
+):
+    return service.update_user(user_id, user)
+
+
+@router.delete("/{user_id}", status_code=204)
+def delete_user(
+    user_id: int,
+    service: IUserService = Depends(get_user_service)
+):
+    service.delete_user(user_id)
     return None
-
-
-@router.put(
-    "/{user_id}",
-    response_model=UserResponse
-)
-def update_user(user_id: int, user: UserUpdate):
-    return user_service.update_user(user_id, user)

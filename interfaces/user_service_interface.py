@@ -1,0 +1,25 @@
+from typing import Protocol
+
+from models.user import User
+from schemas.user import UserCreate, UserUpdate
+
+
+class IUserService(Protocol):
+
+    def get_users(self) -> list[User]:
+        ...
+
+    def create_user(self, user: UserCreate) -> User:
+        ...
+
+    def search_users(self, name: str) -> list[User]:
+        ...
+
+    def get_user(self, user_id: int) -> User:
+        ...
+
+    def update_user(self, user_id: int, user: UserUpdate) -> User:
+        ...
+
+    def delete_user(self, user_id: int) -> User:
+        ...

@@ -1,53 +1,60 @@
 from fastapi import HTTPException
 
+from interfaces.IUserRepository import IUserRepository
+from interfaces.user_service_interface import IUserService
+
 from models.user import User
-from repositories import user_repository
 from schemas.user import UserCreate, UserUpdate
 
 
-def get_users() -> list[User]:
-    return user_repository.get_users()
+class UserService(IUserService):
 
+    def __init__(self, repository: IUserRepository[User]):
+        self.repository = repository
 
-def create_user(user: UserCreate) -> User:
-    return user_repository.create_user(user)
+    def get_users(self) -> list[User]:
+        return self.repository.get_all()
 
-
-def search_users(name: str) -> list[User]:
-    return user_repository.search_users(name)
-
-
-def get_user(user_id: int) -> User:
-    db_user = user_repository.get_user(user_id)
-
-    if db_user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
+    def create_user(self, user: UserCreate) -> User:
+        return self.repository.create(
+            user.model_dump()
         )
 
-    return db_user
+    def search_users(self, name: str) -> list[User]:
+        return self.repository.search_users(name)
 
+    def get_user(self, user_id: int) -> User:
+        user = self.repository.get_by_id(user_id)
 
-def update_user(user_id: int, user: UserUpdate) -> User:
-    db_user = user_repository.update_user(user_id, user)
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
 
-    if db_user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
+        return user
+
+    def update_user(self, user_id: int, user: UserUpdate) -> User:
+        updated_user = self.repository.update(
+            user_id,
+            user.model_dump(exclude_unset=True)
         )
 
-    return db_user
+        if updated_user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
 
+        return updated_user
 
-def delete_user(user_id: int) -> User:
-    db_user = user_repository.delete_user(user_id)
+    def delete_user(self, user_id: int) -> User:
+        deleted_user = self.repository.delete(user_id)
 
-    if db_user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
+        if deleted_user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
 
-    return db_user
+        return deleted_user
