@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from database import SessionLocal
 from interfaces.user_repository_interface import IUserRepository
 from interfaces.user_service_interface import IUserService
-from models.user import User
 from repositories.user_repository import UserRepository
 from services.user_service import UserService
 
