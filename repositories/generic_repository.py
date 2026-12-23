@@ -1,4 +1,5 @@
-from typing import TypeVar, Generic
+from typing import Any, Generic, TypeVar
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -20,26 +21,38 @@ class GenericRepository(Generic[T]):
     def get_by_id(self, entity_id: int) -> T | None:
         return self.db.get(self.model, entity_id)
 
-    def create(self, data: dict) -> T:
+    def create(self, data: dict[str, Any]) -> T:
         entity = self.model(**data)
 
-        self.db.add(entity)
-        self.db.commit()
-        self.db.refresh(entity)
+        try:
+            self.db.add(entity)
+            self.db.commit()
+            self.db.refresh(entity)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return entity
 
-    def update(self, entity_id: int, data: dict) -> T | None:
+    def update(
+        self,
+        entity_id: int,
+        data: dict[str, Any]
+    ) -> T | None:
         entity = self.get_by_id(entity_id)
 
         if entity is None:
             return None
 
-        for key, value in data.items():
-            setattr(entity, key, value)
+        try:
+            for key, value in data.items():
+                setattr(entity, key, value)
 
-        self.db.commit()
-        self.db.refresh(entity)
+            self.db.commit()
+            self.db.refresh(entity)
+        except Exception:
+            self.db.rollback()
+            raise
 
         return entity
 
@@ -49,7 +62,11 @@ class GenericRepository(Generic[T]):
         if entity is None:
             return None
 
-        self.db.delete(entity)
-        self.db.commit()
+        try:
+            self.db.delete(entity)
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
 
         return entity
