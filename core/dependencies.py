@@ -22,11 +22,11 @@ def get_db() -> Generator[Session, None, None]:
 
 def get_user_repository(
     db: Session = Depends(get_db)
-) -> IUserRepository[User]:
+) -> IUserRepository:
     return UserRepository(db)
 
 
 def get_user_service(
-    repository: IUserRepository[User] = Depends(get_user_repository)
+    repository: IUserRepository = Depends(get_user_repository)
 ) -> IUserService:
     return UserService(repository)
