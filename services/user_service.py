@@ -1,8 +1,7 @@
 from fastapi import HTTPException
 
-from interfaces.IUserRepository import IUserRepository
+from interfaces.user_repository_interface import IUserRepository
 from interfaces.user_service_interface import IUserService
-
 from models.user import User
 from schemas.user import UserCreate, UserUpdate
 
@@ -16,9 +15,7 @@ class UserService(IUserService):
         return self.repository.get_all()
 
     def create_user(self, user: UserCreate) -> User:
-        return self.repository.create(
-            user.model_dump()
-        )
+        return self.repository.create(user.model_dump())
 
     def search_users(self, name: str) -> list[User]:
         return self.repository.search_users(name)
