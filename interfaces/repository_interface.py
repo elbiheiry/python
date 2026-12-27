@@ -19,6 +19,3 @@ class IRepository(Protocol, Generic[T]):
 
     def delete(self, entity_id: int) -> T | None:
         ...
-
-    def get_user_with_posts(self, user_id: int) -> T | None:
-        ...
