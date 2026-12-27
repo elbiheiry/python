@@ -1,6 +1,7 @@
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictStr, field_validator
+from schemas.post import PostResponse
 
 
 def name_contains_number(name: str) -> None:
@@ -46,3 +47,5 @@ class UserResponse(BaseModel):
     email: str
     age: int
     gender: Literal["male", "female"]
+    posts: list["PostResponse"]
+    

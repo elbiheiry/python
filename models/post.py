@@ -1,8 +1,6 @@
 from sqlalchemy import ForeignKey, Integer, String, Text , Identity
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
 from database import Base
-
 
 class Post(Base):
     __tablename__ = "posts"

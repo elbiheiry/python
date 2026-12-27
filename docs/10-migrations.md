@@ -1,0 +1,107 @@
+# 10 — Database Migrations (`alembic.ini` & `migrations/`)
+
+Source files:
+- [alembic.ini](../alembic.ini)
+- [migrations/env.py](../migrations/env.py)
+- [migrations/versions/bd2a5137e3dd_create_users_table.py](../migrations/versions/bd2a5137e3dd_create_users_table.py)
+- [migrations/versions/27f9dbfc83a2_add_phone_to_users.py](../migrations/versions/27f9dbfc83a2_add_phone_to_users.py)
+- [migrations/versions/3788177edf23_create_posts_table.py](../migrations/versions/3788177edf23_create_posts_table.py)
+
+**Alembic** is SQLAlchemy's schema migration tool (equivalent to **Laravel Migrations**). It versions database schema changes as ordered scripts that can move forward (`upgrade`) or backward (`downgrade`) consistently across dev, test, and production.
+
+---
+
+## 1. Key Settings in `alembic.ini`
+
+- `script_location = %(here)s/migrations`: path to the migrations directory relative to `alembic.ini`.
+- `prepend_sys_path = .`: adds the project root (`day01/`) to `sys.path` so `migrations/env.py` can import `database` and `models`.
+- `sqlalchemy.url = driver://user:pass@localhost/dbname`: dummy placeholder — overridden dynamically at runtime inside `migrations/env.py`.
+- `[loggers]`, `[handlers]`, `[formatters]`: logging configuration for Alembic CLI output.
+
+---
+
+## 2. `migrations/env.py` (Alembic Runtime Setup)
+
+### A) Importing `Base`, `DATABASE_URL`, and Models
+```python
+from database import Base, DATABASE_URL
+from models import user
+```
+- Importing `from models import user` executes [models/__init__.py](../models/__init__.py) first, which imports **both** `User` and `Post` so both tables are registered on `Base.metadata`.
+- *(Minor clarity tip: `import models` makes it more explicit that all models are loaded.)*
+
+### B) Dynamic Database URL
+```python
+config = context.config
+alembic_database_url = os.getenv("ALEMBIC_DATABASE_URL", DATABASE_URL)
+
+if not alembic_database_url:
+    raise ValueError("Database URL is not configured for Alembic")
+
+config.set_main_option(
+    "sqlalchemy.url",
+    alembic_database_url.replace("%", "%%")
+)
+```
+Two subtle details here:
+1. **`os.getenv("ALEMBIC_DATABASE_URL", DATABASE_URL)`**:
+   - Normal runs use `DATABASE_URL` (development/production).
+   - Test runs ([tests/conftest.py](../tests/conftest.py)) temporarily set `ALEMBIC_DATABASE_URL` to `TEST_DATABASE_URL` so the exact same migrations run against `fde_journey_test`.
+2. **`.replace("%", "%%")`**:
+   - `alembic.ini` uses Python's `configparser`, which treats `%` as an interpolation token. Escaping `%` to `%%` prevents crashes when a database password contains URL-encoded characters like `%40`.
+
+### C) Linking `target_metadata`
+```python
+target_metadata = Base.metadata
+```
+Enables `alembic revision --autogenerate` to diff the live database schema against your SQLAlchemy models and generate `upgrade()` / `downgrade()` functions automatically.
+
+### D) Offline Mode vs Online Mode
+- **`run_migrations_offline()`**: emits raw SQL without connecting to the database (e.g. `alembic upgrade head --sql` for manual review before production deploys).
+- **`run_migrations_online()`** (default): creates a short-lived engine with `pool.NullPool`, opens a connection, and executes migrations inside a transaction.
+
+---
+
+## 3. Revision Chain
+
+Each migration has a unique `revision` ID and points to the previous one via `down_revision`:
+
+```mermaid
+flowchart LR
+    R1["bd2a5137e3dd<br/>create users table<br/>(down_revision: None)"] --> R2["27f9dbfc83a2<br/>add phone to users<br/>(down_revision: bd2a5137e3dd)"]
+    R2 --> R3["3788177edf23<br/>create posts table<br/>(down_revision: 27f9dbfc83a2)"]
+```
+
+| Order | Revision ID | File | `upgrade()` | `downgrade()` |
+|---:|---|---|---|---|
+| 1 | `bd2a5137e3dd` | `bd2a5137e3dd_create_users_table.py` | Creates `users` table (`id` with `Identity(always=True)` PK, `name(100)`, `email(255)` UNIQUE, `age`, `gender(10)`) | `op.drop_table('users')` |
+| 2 | `27f9dbfc83a2` | `27f9dbfc83a2_add_phone_to_users.py` | Adds nullable `phone` column (`String(20)`) to `users` | `op.drop_column('users', 'phone')` |
+| 3 | `3788177edf23` | `3788177edf23_create_posts_table.py` | Creates `posts` table (`id` with `Identity(always=True)` PK, `title(200)`, `content` `Text`, `user_id` FK -> `users.id` `ON DELETE CASCADE`) | `op.drop_table('posts')` |
+
+> Alembic tracks the currently applied revision inside the `alembic_version` table in PostgreSQL.
+
+---
+
+## 4. Common Alembic Commands
+
+```powershell
+# Generate a new migration after editing a model
+alembic revision --autogenerate -m "describe your change"
+
+# Apply all pending migrations up to the latest revision
+alembic upgrade head
+
+# Roll back one migration step
+alembic downgrade -1
+
+# Show the currently applied revision
+alembic current
+
+# Show full migration history
+alembic history
+
+# Preview generated SQL without executing it (offline mode)
+alembic upgrade head --sql
+```
+
+> **Tip:** Always review newly autogenerated migration scripts before running `alembic upgrade head`. For example, column renames are sometimes detected as a `drop_column` + `add_column`, which would lose existing data if not adjusted.

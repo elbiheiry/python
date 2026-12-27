@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from sqlalchemy.orm import selectinload
 
 from interfaces.user_repository_interface import IUserRepository
 from interfaces.user_service_interface import IUserService
@@ -21,7 +22,10 @@ class UserService(IUserService):
         return self.repository.search_users(name)
 
     def get_user(self, user_id: int) -> User:
-        user = self.repository.get_by_id(user_id)
+        user = self.repository.get_by_id(user_id).options(
+            user_id, 
+            options=[selectinload(User.posts)]
+        )
 
         if user is None:
             raise HTTPException(
