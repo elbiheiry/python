@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, Request
 from api.routes import users as user_routes
+from api.routes import posts as post_routes
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 
@@ -51,3 +52,4 @@ async def health_check():
     return {"status": "healthy"}
 
 app.include_router(user_routes.router, prefix="/users", tags=["users"])
+app.include_router(post_routes.router, prefix="/posts", tags=["posts"])

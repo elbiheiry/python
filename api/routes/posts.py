@@ -1,0 +1,65 @@
+from fastapi import APIRouter, Depends
+
+from core.dependencies import get_post_service
+from interfaces.post_service_interface import IPostService
+
+from schemas.post import PostCreate, PostUpdate, PostResponse
+
+
+router = APIRouter()
+
+
+@router.post("", response_model=PostResponse, status_code=201)
+def create_post(
+    post: PostCreate,
+    service: IPostService = Depends(get_post_service)
+):
+    return service.create_post(post)
+
+
+@router.get("", response_model=list[PostResponse])
+def get_posts(
+    service: IPostService = Depends(get_post_service)
+):
+    return service.get_posts()
+
+
+@router.get("/search", response_model=list[PostResponse])
+def search_posts(
+    title: str,
+    service: IPostService = Depends(get_post_service)
+):
+    return service.search_posts(title)
+
+
+@router.get("/{post_id}", response_model=PostResponse)
+def get_post(
+    post_id: int,
+    service: IPostService = Depends(get_post_service)
+):
+    return service.get_post(post_id)
+
+@router.get("/{post_id}/author", response_model=PostResponse)
+def get_post_with_author(
+    post_id: int,
+    service: IPostService = Depends(get_post_service)
+):
+    return service.get_post_with_author(post_id)
+
+
+@router.put("/{post_id}", response_model=PostResponse)
+def update_post(
+    post_id: int,
+    post: PostUpdate,
+    service: IPostService = Depends(get_post_service)
+):
+    return service.update_post(post_id, post)
+
+
+@router.delete("/{post_id}", status_code=204)
+def delete_post(
+    post_id: int,
+    service: IPostService = Depends(get_post_service)
+):
+    service.delete_post(post_id)
+    return None
