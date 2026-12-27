@@ -22,10 +22,18 @@ class UserService(IUserService):
         return self.repository.search_users(name)
 
     def get_user(self, user_id: int) -> User:
-        user = self.repository.get_by_id(user_id).options(
-            user_id, 
-            options=[selectinload(User.posts)]
-        )
+        user = self.repository.get_user_with_posts(user_id)
+
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
+
+        return user
+
+    def get_user_with_posts(self, user_id: int) -> User:
+        user = self.repository.get_user_with_posts(user_id)
 
         if user is None:
             raise HTTPException(

@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session , selectinload
 
 from models.user import User
 from repositories.generic_repository import GenericRepository
@@ -16,3 +16,10 @@ class UserRepository(GenericRepository[User]):
         )
 
         return list(self.db.scalars(statement).all())
+
+    def get_user_with_posts(self, user_id: int) -> User | None:
+        statement = select(User).where(User.id == user_id).options(
+            selectinload(User.posts)
+        )
+
+        return self.db.scalars(statement).first()

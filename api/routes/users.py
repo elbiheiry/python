@@ -39,6 +39,13 @@ def get_user(
 ):
     return service.get_user(user_id)
 
+@router.get("/{user_id}/posts", response_model=UserResponse)
+def get_user_with_posts(
+    user_id: int,
+    service: IUserService = Depends(get_user_service)
+):
+    return service.get_user_with_posts(user_id)
+
 
 @router.put("/{user_id}", response_model=UserResponse)
 def update_user(
