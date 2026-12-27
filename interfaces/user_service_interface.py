@@ -23,3 +23,6 @@ class IUserService(Protocol):
 
     def delete_user(self, user_id: int) -> User:
         ...
+
+    def get_user_with_posts(self, user_id: int) -> User:
+        ...
