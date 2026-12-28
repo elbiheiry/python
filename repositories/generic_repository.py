@@ -14,8 +14,8 @@ class GenericRepository(Generic[T]):
         self.model = model
         self.db = db
 
-    def get_all(self) -> list[T]:
-        statement = select(self.model)
+    def get_all(self , page: int = 1, page_size: int = 10) -> list[T]:
+        statement = select(self.model).order_by(self.model.id).offset((page - 1) * page_size).limit(page_size)
         return list(self.db.scalars(statement).all())
 
     def get_by_id(self, entity_id: int) -> T | None:

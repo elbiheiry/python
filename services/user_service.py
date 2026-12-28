@@ -10,8 +10,8 @@ class UserService(IUserService):
     def __init__(self, repository: IUserRepository):
         self.repository = repository
 
-    def get_users(self) -> list[User]:
-        return self.repository.get_all()
+    def get_users(self , page: int = 1, page_size: int = 10) -> list[User]:
+        return self.repository.get_all(page=page, page_size=page_size)
 
     def create_user(self, user: UserCreate) -> User:
         return self.repository.create(user.model_dump())

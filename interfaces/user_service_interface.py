@@ -6,7 +6,7 @@ from schemas.user import UserCreate, UserUpdate
 
 class IUserService(Protocol):
 
-    def get_users(self) -> list[User]:
+    def get_users(self , page: int = 1, page_size: int = 10) -> list[User]:
         ...
 
     def create_user(self, user: UserCreate) -> User:

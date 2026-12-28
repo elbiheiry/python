@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from core.dependencies import get_user_service
 from interfaces.user_service_interface import IUserService
@@ -19,9 +19,11 @@ def create_user(
 
 @router.get("", response_model=list[UserResponse])
 def get_users(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1),
     service: IUserService = Depends(get_user_service)
 ):
-    return service.get_users()
+    return service.get_users(page=page, page_size=page_size)
 
 
 @router.get("/search", response_model=list[UserResponse])

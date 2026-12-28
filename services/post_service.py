@@ -16,8 +16,8 @@ class PostService(IPostService):
         self.repository = repository
         self.user_repository = user_repository
 
-    def get_posts(self) -> list[Post]:
-        return self.repository.get_all()
+    def get_posts(self, page: int = 1, page_size: int = 10) -> list[Post]:
+        return self.repository.get_all(page, page_size)
 
     def create_post(self, post: PostCreate) -> Post:
         user = self.user_repository.get_by_id(post.user_id)

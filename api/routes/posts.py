@@ -3,6 +3,8 @@ from fastapi import APIRouter, Depends
 from core.dependencies import get_post_service
 from interfaces.post_service_interface import IPostService
 
+from fastapi import Query
+
 from schemas.post import PostCreate, PostUpdate, PostResponse
 
 
@@ -19,9 +21,11 @@ def create_post(
 
 @router.get("", response_model=list[PostResponse])
 def get_posts(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1),
     service: IPostService = Depends(get_post_service)
 ):
-    return service.get_posts()
+    return service.get_posts(page, page_size)
 
 
 @router.get("/search", response_model=list[PostResponse])

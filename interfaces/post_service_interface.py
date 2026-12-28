@@ -5,7 +5,7 @@ from schemas.post import PostCreate, PostUpdate
 
 
 class IPostService(Protocol):
-    def get_posts(self) -> list[Post]:
+    def get_posts(self , page: int = 1, page_size: int = 10) -> list[Post]:
         ...
 
     def create_post(self, post: PostCreate) -> Post:

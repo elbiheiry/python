@@ -5,7 +5,7 @@ T = TypeVar("T")
 
 class IRepository(Protocol, Generic[T]):
 
-    def get_all(self) -> list[T]:
+    def get_all(self , page: int = 1, page_size: int = 10) -> list[T]:
         ...
 
     def get_by_id(self, entity_id: int) -> T | None:
