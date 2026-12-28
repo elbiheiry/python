@@ -41,7 +41,7 @@ def get_post_repository(
 
 
 def get_post_service(
-    repository: IPostRepository = Depends(get_post_repository)
+    repository: IPostRepository = Depends(get_post_repository),
+    user_repository: IUserRepository = Depends(get_user_repository)
 ) -> IPostService:
-    from services.post_service import PostService
-    return PostService(repository)
+    return PostService(repository, user_repository)

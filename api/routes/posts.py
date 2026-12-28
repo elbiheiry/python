@@ -47,7 +47,7 @@ def get_post_with_author(
     return service.get_post_with_author(post_id)
 
 
-@router.put("/{post_id}", response_model=PostResponse)
+@router.patch("/{post_id}", response_model=PostResponse)
 def update_post(
     post_id: int,
     post: PostUpdate,

@@ -10,6 +10,12 @@ class PostRepository(GenericRepository[Post]):
     def __init__(self, db: Session):
         super().__init__(Post, db)
 
+    def get_all(self) -> list[Post]:
+        posts = self.db.scalars(select(Post).options(
+            selectinload(Post.user)
+        )).all()
+        return posts
+
     def search_posts(self, title: str) -> list[Post]:
         statement = select(Post).where(
             Post.title.ilike(f"%{title}%")
