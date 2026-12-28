@@ -5,7 +5,6 @@ from schemas.post import PostCreate, PostUpdate
 
 
 class IPostService(Protocol):
-
     def get_posts(self) -> list[Post]:
         ...
 
