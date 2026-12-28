@@ -1,31 +1,30 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session , selectinload
+from sqlalchemy.orm import Session, selectinload
 
 from models.post import Post
 from repositories.generic_repository import GenericRepository
 
 
 class PostRepository(GenericRepository[Post]):
-
     def __init__(self, db: Session):
         super().__init__(Post, db)
 
     def get_all(self) -> list[Post]:
-        posts = self.db.scalars(select(Post).options(
-            selectinload(Post.user)
-        )).all()
-        return posts
+        statement = select(Post).options(selectinload(Post.user))
+        return list(self.db.scalars(statement).all())
 
     def search_posts(self, title: str) -> list[Post]:
-        statement = select(Post).where(
-            Post.title.ilike(f"%{title}%")
+        statement = (
+            select(Post)
+            .where(Post.title.ilike(f"%{title}%"))
+            .options(selectinload(Post.user))
         )
-
         return list(self.db.scalars(statement).all())
 
     def get_post_with_author(self, post_id: int) -> Post | None:
-        statement = select(Post).where(Post.id == post_id).options(
-            selectinload(Post.user)
+        statement = (
+            select(Post)
+            .where(Post.id == post_id)
+            .options(selectinload(Post.user))
         )
-
         return self.db.scalars(statement).first()
