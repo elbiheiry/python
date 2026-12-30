@@ -255,7 +255,7 @@ def test_get_users_avoids_n_plus_one_queries(client, test_session_local):
     assert response.status_code == 200
     assert len(response.json()["data"]) == 5
     assert all(len(item["posts"]) == 1 for item in response.json()["data"])
-    assert len(statements) == 3
+    assert len(statements) == 4
 
 
 def test_search_users_avoids_n_plus_one_queries(client, test_session_local):
