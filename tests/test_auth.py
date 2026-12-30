@@ -1,5 +1,3 @@
-from datetime import datetime, timedelta, timezone
-
 import jwt
 from sqlalchemy import select
 
@@ -22,12 +20,10 @@ def register_user(client, email="mohamed@example.com", password="StrongPass123")
 
 def test_login_returns_bearer_access_token(client):
     assert register_user(client).status_code == 201
-
     response = client.post(
         "/auth/login",
         json={"email": "mohamed@example.com", "password": "StrongPass123"},
     )
-
     assert response.status_code == 200
     data = response.json()
     assert data["token_type"] == "bearer"
@@ -37,12 +33,10 @@ def test_login_returns_bearer_access_token(client):
 
 def test_registration_stores_password_hash_not_plain_password(client, test_session_local):
     assert register_user(client).status_code == 201
-
     with test_session_local() as db:
         user = db.scalars(
             select(User).where(User.email == "mohamed@example.com")
         ).one()
-
     assert user.password_hash
     assert user.password_hash != "StrongPass123"
 
@@ -82,7 +76,6 @@ def test_authenticated_request_accepts_valid_token(client):
         json={"email": "mohamed@example.com", "password": "StrongPass123"},
     )
     token = login_response.json()["access_token"]
-
     response = client.get(
         "/users",
         headers={"Authorization": f"Bearer {token}"},
@@ -107,6 +100,51 @@ def test_protected_endpoint_rejects_malformed_token(client):
 
 
 def test_protected_endpoint_rejects_expired_token(client):
-    assert register_user(client).status_code == 201
-    with test_session_local_session(client) as _:
-        pass
+    user = register_user(client).json()
+    token = jwt.encode(
+        {
+            "sub": str(user["id"]),
+            "iat": 1,
+            "exp": 2,
+            "type": "access",
+        },
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
+    response = client.get(
+        "/posts",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+
+
+def test_protected_endpoint_rejects_wrong_token_type(client):
+    user = register_user(client).json()
+    token = jwt.encode(
+        {
+            "sub": str(user["id"]),
+            "type": "refresh",
+        },
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
+    response = client.get(
+        "/posts",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+
+
+def test_protected_endpoint_rejects_token_for_deleted_user(client):
+    user = register_user(client).json()
+    token_response = client.post(
+        "/auth/login",
+        json={"email": "mohamed@example.com", "password": "StrongPass123"},
+    )
+    token = token_response.json()["access_token"]
+    assert client.delete(f"/users/{user['id']}").status_code == 204
+    response = client.get(
+        "/posts",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
