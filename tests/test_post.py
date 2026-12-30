@@ -383,10 +383,10 @@ def test_get_posts_avoids_n_plus_one_queries(client, test_session_local):
     for index in range(5):
         user = create_user(
             client,
-            name=f"User {index}",
+            name=f"User {["Alpha", "Bravo", "Charlie", "Delta", "Echo"][index]}",
             email=f"user{index}@example.com",
         )
-        create_post(client, user["id"], title=f"Post {index}")
+        create_post(client, user["id"], title=f"Post {["Alpha", "Bravo", "Charlie", "Delta", "Echo"][index]}")
 
     statements = []
 
@@ -413,10 +413,10 @@ def test_search_posts_avoids_n_plus_one_queries(client, test_session_local):
     for index in range(5):
         user = create_user(
             client,
-            name=f"User {index}",
+            name=f"User {["Alpha", "Bravo", "Charlie", "Delta", "Echo"][index]}",
             email=f"user{index}@example.com",
         )
-        create_post(client, user["id"], title=f"Matching Post {index}")
+        create_post(client, user["id"], title=f"Matching Post {["Alpha", "Bravo", "Charlie", "Delta", "Echo"][index]}")
 
     statements = []
 
