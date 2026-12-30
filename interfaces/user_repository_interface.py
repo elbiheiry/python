@@ -11,3 +11,6 @@ class IUserRepository(IRepository[User], Protocol):
 
     def get_user_with_posts(self, user_id: int) -> User | None:
         ...
+
+    def get_by_email(self, email: str) -> User | None:
+        ...

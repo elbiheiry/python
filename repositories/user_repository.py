@@ -30,6 +30,13 @@ class UserRepository(GenericRepository[User]):
 
         return items, total_items
 
+    def get_by_email(self, email: str) -> User | None:
+        statement = select(User).where(
+            func.lower(User.email) == email.lower()
+        )
+
+        return self.db.scalars(statement).first()
+
     def search_users(
         self,
         name: str,
