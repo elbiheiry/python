@@ -28,7 +28,6 @@ class PostCreate(BaseModel):
 
     title: StrictStr = Field(min_length=3, max_length=100)
     content: StrictStr = Field(min_length=3)
-    user_id: int = Field(gt=0)
 
     @field_validator("title")
     @classmethod
@@ -42,7 +41,6 @@ class PostUpdate(BaseModel):
 
     title: StrictStr | None = Field(default=None, min_length=3, max_length=100)
     content: StrictStr | None = Field(default=None, min_length=3)
-    user_id: int | None = Field(default=None, gt=0)
 
     @field_validator("title", "content")
     @classmethod

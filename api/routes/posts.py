@@ -3,6 +3,7 @@ from core.dependencies import get_current_user
 from schemas.common import PaginatedResponse
 from core.dependencies import get_post_service
 from interfaces.post_service_interface import IPostService
+from models.user import User
 
 from fastapi import Query
 
@@ -17,9 +18,10 @@ router = APIRouter(
 @router.post("", response_model=PostResponse, status_code=201)
 def create_post(
     post: PostCreate,
+    current_user: User = Depends(get_current_user),
     service: IPostService = Depends(get_post_service)
 ):
-    return service.create_post(post)
+    return service.create_post(post, current_user)
 
 
 @router.get("", response_model=PaginatedResponse[PostResponse])
@@ -60,15 +62,17 @@ def get_post_with_author(
 def update_post(
     post_id: int,
     post: PostUpdate,
+    current_user: User = Depends(get_current_user),
     service: IPostService = Depends(get_post_service)
 ):
-    return service.update_post(post_id, post)
+    return service.update_post(post_id, post, current_user)
 
 
 @router.delete("/{post_id}", status_code=204)
 def delete_post(
     post_id: int,
+    current_user: User = Depends(get_current_user),
     service: IPostService = Depends(get_post_service)
 ):
-    service.delete_post(post_id)
+    service.delete_post(post_id, current_user)
     return None
