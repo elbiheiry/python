@@ -120,9 +120,19 @@ def test_get_users(client):
     response = client.get("/users")
 
     assert response.status_code == 200
-    assert len(response.json()) == 2
-    assert response.json()[0]["name"] == "Mohamed"
-    assert response.json()[1]["name"] == "Ahmed"
+
+    response_data = response.json()
+    data = response_data["data"]
+
+    assert response_data["success"] is True
+    assert len(data) == 2
+    assert data[0]["name"] == "Mohamed"
+    assert data[1]["name"] == "Ahmed"
+    assert response_data["pagination"]["total_items"] == 2
+    assert response_data["pagination"]["page"] == 1
+    assert response_data["pagination"]["total_pages"] == 1
+    assert response_data["pagination"]["has_next"] is False
+    assert response_data["pagination"]["has_previous"] is False
 
 def test_search_users(client):
     users_data = [
@@ -146,8 +156,16 @@ def test_search_users(client):
     response = client.get("/users/search?name=MOH")
 
     assert response.status_code == 200
-    assert len(response.json()) == 1
-    assert response.json()[0]["name"] == "Mohamed"
+
+    response_data = response.json()
+    data = response_data["data"]
+
+    assert response_data["success"] is True
+    assert len(data) == 1
+    assert data[0]["name"] == "Mohamed"
+    assert response_data["pagination"]["total_items"] == 1
+    assert response_data["pagination"]["page"] == 1
+    assert response_data["pagination"]["total_pages"] == 1
 
 def test_update_non_existing_user(client):
     updated_data = {
