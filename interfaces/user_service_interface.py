@@ -12,7 +12,7 @@ class IUserService(Protocol):
     def create_user(self, user: UserCreate) -> User:
         ...
 
-    def search_users(self, name: str) -> list[User]:
+    def search_users(self, name: str , page: int = 1, page_size: int = 10) -> list[User]:
         ...
 
     def get_user(self, user_id: int) -> User:

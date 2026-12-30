@@ -26,8 +26,8 @@ class PostService(IPostService):
 
         return self.repository.create(post.model_dump())
 
-    def search_posts(self, title: str) -> list[Post]:
-        return self.repository.search_posts(title)
+    def search_posts(self, title: str, page: int = 1, page_size: int = 10) -> list[Post]:
+        return self.repository.search_posts(title, page, page_size)
 
     def get_post(self, post_id: int) -> Post:
         post = self.repository.get_by_id(post_id)

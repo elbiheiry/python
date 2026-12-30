@@ -16,8 +16,8 @@ class UserService(IUserService):
     def create_user(self, user: UserCreate) -> User:
         return self.repository.create(user.model_dump())
 
-    def search_users(self, name: str) -> list[User]:
-        return self.repository.search_users(name)
+    def search_users(self, name: str , page: int = 1, page_size: int = 10) -> list[User]:
+        return self.repository.search_users(name, page=page, page_size=page_size)
 
     def get_user(self, user_id: int) -> User:
         user = self.repository.get_by_id(user_id)

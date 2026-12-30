@@ -21,8 +21,8 @@ def create_post(
 
 @router.get("", response_model=list[PostResponse])
 def get_posts(
-    page: int = Query(1, ge=1),
-    page_size: int = Query(10, ge=1),
+    page: int = Query(1, ge=1 , le=100),
+    page_size: int = Query(10, ge=1, le=100),
     service: IPostService = Depends(get_post_service)
 ):
     return service.get_posts(page, page_size)
@@ -31,9 +31,11 @@ def get_posts(
 @router.get("/search", response_model=list[PostResponse])
 def search_posts(
     title: str,
+    page: int = Query(1, ge=1 , le=100),
+    page_size: int = Query(10, ge=1, le=100),
     service: IPostService = Depends(get_post_service)
 ):
-    return service.search_posts(title)
+    return service.search_posts(title, page, page_size)
 
 
 @router.get("/{post_id}", response_model=PostResponse)

@@ -10,11 +10,12 @@ class UserRepository(GenericRepository[User]):
     def __init__(self, db: Session):
         super().__init__(User, db)
 
-    def search_users(self, name: str) -> list[User]:
+    def search_users(self, name: str , page: int = 1, page_size: int = 10) -> list[User]:
         statement = select(User).where(
             User.name.ilike(f"%{name}%")
         )
 
+        statement = statement.order_by(User.id).offset((page - 1) * page_size).limit(page_size)
         return list(self.db.scalars(statement).all())
 
     def get_user_with_posts(self, user_id: int) -> User | None:

@@ -11,7 +11,7 @@ class IPostService(Protocol):
     def create_post(self, post: PostCreate) -> Post:
         ...
 
-    def search_posts(self, title: str) -> list[Post]:
+    def search_posts(self, title: str , page: int = 1, page_size: int = 10) -> list[Post]:
         ...
 
     def get_post(self, post_id: int) -> Post:
