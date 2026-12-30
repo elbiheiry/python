@@ -19,7 +19,7 @@ def create_user(
 
 @router.get("", response_model=PaginatedResponse[UserResponse])
 def get_users(
-    page: int = Query(1, ge=1 , le=100),
+    page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     service: IUserService = Depends(get_user_service)
 ):
@@ -29,7 +29,7 @@ def get_users(
 @router.get("/search", response_model=PaginatedResponse[UserResponse])
 def search_users(
     name: str,
-    page: int = Query(1, ge=1 , le=100),
+    page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     service: IUserService = Depends(get_user_service)
 ):

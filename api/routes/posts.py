@@ -21,7 +21,7 @@ def create_post(
 
 @router.get("", response_model=PaginatedResponse[PostResponse])
 def get_posts(
-    page: int = Query(1, ge=1 , le=100),
+    page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     service: IPostService = Depends(get_post_service)
 ):
@@ -31,7 +31,7 @@ def get_posts(
 @router.get("/search", response_model=PaginatedResponse[PostResponse])
 def search_posts(
     title: str,
-    page: int = Query(1, ge=1 , le=100),
+    page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     service: IPostService = Depends(get_post_service)
 ):
