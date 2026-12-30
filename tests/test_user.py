@@ -290,7 +290,7 @@ def test_get_users_avoids_n_plus_one_queries(client, test_session_local):
         user_response = client.post(
             "/users",
             json={
-                "name": f"User {index}",
+                "name": f"User {["Alpha", "Bravo", "Charlie", "Delta", "Echo"][index]}",
                 "email": f"user{index}@example.com",
                 "age": 30,
                 "gender": "male",
@@ -301,7 +301,7 @@ def test_get_users_avoids_n_plus_one_queries(client, test_session_local):
         post_response = client.post(
             "/posts",
             json={
-                "title": f"Post {index}",
+                "title": f"Post {["Alpha", "Bravo", "Charlie", "Delta", "Echo"][index]}",
                 "content": "Post content",
                 "user_id": user_id,
             },
@@ -335,7 +335,7 @@ def test_search_users_avoids_n_plus_one_queries(client, test_session_local):
         user_response = client.post(
             "/users",
             json={
-                "name": f"Matching User {index}",
+                "name": f"Matching User {["Alpha", "Bravo", "Charlie", "Delta", "Echo"][index]}",
                 "email": f"matching{index}@example.com",
                 "age": 30,
                 "gender": "male",
@@ -346,7 +346,7 @@ def test_search_users_avoids_n_plus_one_queries(client, test_session_local):
         post_response = client.post(
             "/posts",
             json={
-                "title": f"Post {index}",
+                "title": f"Post {["Alpha", "Bravo", "Charlie", "Delta", "Echo"][index]}",
                 "content": "Post content",
                 "user_id": user_id,
             },
