@@ -104,10 +104,18 @@ def test_get_posts(client):
     response = client.get("/posts")
 
     assert response.status_code == 200
-    data = response.json()
+    response_data = response.json()
+    data = response_data["data"]
+
+    assert response_data["success"] is True
     assert len(data) == 2
     assert data[0]["title"] == "First Post"
     assert data[1]["title"] == "Second Post"
+    assert response_data["pagination"]["total_items"] == 2
+    assert response_data["pagination"]["page"] == 1
+    assert response_data["pagination"]["total_pages"] == 1
+    assert response_data["pagination"]["has_next"] is False
+    assert response_data["pagination"]["has_previous"] is False
 
 
 def test_get_post(client):
@@ -162,9 +170,15 @@ def test_search_posts(client):
     response = client.get("/posts/search?title=FAST")
 
     assert response.status_code == 200
-    data = response.json()
+    response_data = response.json()
+    data = response_data["data"]
+
+    assert response_data["success"] is True
     assert len(data) == 1
     assert data[0]["title"] == "FastAPI Guide"
+    assert response_data["pagination"]["total_items"] == 1
+    assert response_data["pagination"]["page"] == 1
+    assert response_data["pagination"]["total_pages"] == 1
 
 
 def test_update_post_without_user_id_keeps_existing_author(client):
