@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends
+from core.dependencies import get_current_user
 from schemas.common import PaginatedResponse
 from core.dependencies import get_post_service
 from interfaces.post_service_interface import IPostService
@@ -8,7 +9,9 @@ from fastapi import Query
 from schemas.post import PostCreate, PostUpdate, PostResponse
 
 
-router = APIRouter()
+router = APIRouter(
+    dependencies=[Depends(get_current_user)]
+)
 
 
 @router.post("", response_model=PostResponse, status_code=201)

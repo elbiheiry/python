@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends, Query
+from core.dependencies import get_current_user
+from models.user import User
 from schemas.common import PaginatedResponse
 from core.dependencies import get_user_service
 from interfaces.user_service_interface import IUserService
@@ -19,6 +21,7 @@ def create_user(
 
 @router.get("", response_model=PaginatedResponse[UserResponse])
 def get_users(
+    current_user: User = Depends(get_current_user),
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
     service: IUserService = Depends(get_user_service)
