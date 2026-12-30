@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session , selectinload
+from sqlalchemy import func
 
 from models.user import User
 from repositories.generic_repository import GenericRepository
@@ -10,13 +11,15 @@ class UserRepository(GenericRepository[User]):
     def __init__(self, db: Session):
         super().__init__(User, db)
 
-    def search_users(self, name: str , page: int = 1, page_size: int = 10) -> list[User]:
+    def search_users(self, name: str , page: int = 1, page_size: int = 10) -> tuple[list[User], int]:
         statement = select(User).where(
             User.name.ilike(f"%{name}%")
         )
 
         statement = statement.order_by(User.id).offset((page - 1) * page_size).limit(page_size)
-        return list(self.db.scalars(statement).all())
+        items = list(self.db.scalars(statement).all())
+        total_items = self.db.scalar(select(func.count()).select_from(User).where(User.name.ilike(f"%{name}%"))) or 0
+        return items, total_items
 
     def get_user_with_posts(self, user_id: int) -> User | None:
         statement = select(User).where(User.id == user_id).options(

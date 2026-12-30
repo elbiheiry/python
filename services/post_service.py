@@ -5,6 +5,8 @@ from interfaces.post_service_interface import IPostService
 from interfaces.user_repository_interface import IUserRepository
 from models.post import Post
 from schemas.post import PostCreate, PostUpdate
+from schemas.common import PaginatedResponse
+from utilities.pagination import build_paginated_response
 
 
 class PostService(IPostService):
@@ -16,8 +18,12 @@ class PostService(IPostService):
         self.repository = repository
         self.user_repository = user_repository
 
-    def get_posts(self, page: int = 1, page_size: int = 10) -> list[Post]:
-        return self.repository.get_all(page, page_size)
+    def get_posts(self, page: int = 1, page_size: int = 10) -> PaginatedResponse[Post]:
+        data, total = self.repository.get_all(page, page_size)
+
+        return build_paginated_response(
+            data, total, page, page_size
+        )
 
     def create_post(self, post: PostCreate) -> Post:
         user = self.user_repository.get_by_id(post.user_id)
@@ -26,8 +32,12 @@ class PostService(IPostService):
 
         return self.repository.create(post.model_dump())
 
-    def search_posts(self, title: str, page: int = 1, page_size: int = 10) -> list[Post]:
-        return self.repository.search_posts(title, page, page_size)
+    def search_posts(self, title: str, page: int = 1, page_size: int = 10) -> PaginatedResponse[Post]:
+        data, total = self.repository.search_posts(title, page, page_size)
+
+        return build_paginated_response(
+            data, total, page, page_size
+        )
 
     def get_post(self, post_id: int) -> Post:
         post = self.repository.get_by_id(post_id)

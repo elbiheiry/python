@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Query
-
+from schemas.common import PaginatedResponse
 from core.dependencies import get_user_service
 from interfaces.user_service_interface import IUserService
 
@@ -17,7 +17,7 @@ def create_user(
     return service.create_user(user)
 
 
-@router.get("", response_model=list[UserResponse])
+@router.get("", response_model=PaginatedResponse[UserResponse])
 def get_users(
     page: int = Query(1, ge=1 , le=100),
     page_size: int = Query(10, ge=1, le=100),
@@ -26,7 +26,7 @@ def get_users(
     return service.get_users(page=page, page_size=page_size)
 
 
-@router.get("/search", response_model=list[UserResponse])
+@router.get("/search", response_model=PaginatedResponse[UserResponse])
 def search_users(
     name: str,
     page: int = Query(1, ge=1 , le=100),

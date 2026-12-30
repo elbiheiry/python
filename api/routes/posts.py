@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-
+from schemas.common import PaginatedResponse
 from core.dependencies import get_post_service
 from interfaces.post_service_interface import IPostService
 
@@ -19,7 +19,7 @@ def create_post(
     return service.create_post(post)
 
 
-@router.get("", response_model=list[PostResponse])
+@router.get("", response_model=PaginatedResponse[PostResponse])
 def get_posts(
     page: int = Query(1, ge=1 , le=100),
     page_size: int = Query(10, ge=1, le=100),
@@ -28,7 +28,7 @@ def get_posts(
     return service.get_posts(page, page_size)
 
 
-@router.get("/search", response_model=list[PostResponse])
+@router.get("/search", response_model=PaginatedResponse[PostResponse])
 def search_posts(
     title: str,
     page: int = Query(1, ge=1 , le=100),

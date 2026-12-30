@@ -1,6 +1,6 @@
 from typing import Any, Generic, TypeVar
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from database import Base
@@ -14,9 +14,12 @@ class GenericRepository(Generic[T]):
         self.model = model
         self.db = db
 
-    def get_all(self , page: int = 1, page_size: int = 10) -> list[T]:
+    def get_all(self , page: int = 1, page_size: int = 10) -> tuple[list[T], int]:
         statement = select(self.model).order_by(self.model.id).offset((page - 1) * page_size).limit(page_size)
-        return list(self.db.scalars(statement).all())
+        total_items = self.db.scalar(select(func.count()).select_from(self.model)) or 0
+
+        items = list(self.db.scalars(statement).all())
+        return items , total_items
 
     def get_by_id(self, entity_id: int) -> T | None:
         return self.db.get(self.model, entity_id)
