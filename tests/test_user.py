@@ -280,3 +280,94 @@ def test_get_users_rejects_invalid_pagination_parameters(client):
     for query in invalid_queries:
         response = client.get(query)
         assert response.status_code == 422
+
+
+
+def test_get_users_avoids_n_plus_one_queries(client, test_session_local):
+    from sqlalchemy import event
+
+    for index in range(5):
+        user_response = client.post(
+            "/users",
+            json={
+                "name": f"User {index}",
+                "email": f"user{index}@example.com",
+                "age": 30,
+                "gender": "male",
+            },
+        )
+        assert user_response.status_code == 201
+        user_id = user_response.json()["id"]
+        post_response = client.post(
+            "/posts",
+            json={
+                "title": f"Post {index}",
+                "content": "Post content",
+                "user_id": user_id,
+            },
+        )
+        assert post_response.status_code == 201
+
+    statements = []
+
+    def count_selects(conn, cursor, statement, parameters, context, executemany):
+        if statement.lstrip().upper().startswith("SELECT"):
+            statements.append(statement)
+
+    engine = test_session_local.kw["bind"]
+    event.listen(engine, "before_cursor_execute", count_selects)
+    try:
+        response = client.get("/users")
+    finally:
+        event.remove(engine, "before_cursor_execute", count_selects)
+
+    assert response.status_code == 200
+    assert len(response.json()["data"]) == 5
+    assert all(len(user["posts"]) == 1 for user in response.json()["data"])
+    # One query for users, one for their posts, and one for the total count.
+    assert len(statements) == 3
+
+
+def test_search_users_avoids_n_plus_one_queries(client, test_session_local):
+    from sqlalchemy import event
+
+    for index in range(5):
+        user_response = client.post(
+            "/users",
+            json={
+                "name": f"Matching User {index}",
+                "email": f"matching{index}@example.com",
+                "age": 30,
+                "gender": "male",
+            },
+        )
+        assert user_response.status_code == 201
+        user_id = user_response.json()["id"]
+        post_response = client.post(
+            "/posts",
+            json={
+                "title": f"Post {index}",
+                "content": "Post content",
+                "user_id": user_id,
+            },
+        )
+        assert post_response.status_code == 201
+
+    statements = []
+
+    def count_selects(conn, cursor, statement, parameters, context, executemany):
+        if statement.lstrip().upper().startswith("SELECT"):
+            statements.append(statement)
+
+    engine = test_session_local.kw["bind"]
+    event.listen(engine, "before_cursor_execute", count_selects)
+    try:
+        response = client.get("/users/search?name=Matching")
+    finally:
+        event.remove(engine, "before_cursor_execute", count_selects)
+
+    assert response.status_code == 200
+    assert len(response.json()["data"]) == 5
+    assert all(len(user["posts"]) == 1 for user in response.json()["data"])
+    # Query count stays constant as the number of matching users grows.
+    assert len(statements) == 3
