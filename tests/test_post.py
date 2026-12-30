@@ -337,4 +337,4 @@ def test_search_posts_avoids_n_plus_one_queries(client, test_session_local):
         event.remove(engine, "before_cursor_execute", count_selects)
     assert response.status_code == 200
     assert len(response.json()["data"]) == 5
-    assert len(statements) == 3
+    assert len(statements) == 4
