@@ -16,6 +16,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     age: int = Field(ge=18, le=100)
     gender: Literal["male", "female"]
+    password: StrictStr = Field(min_length=8, max_length=128)
 
     @field_validator("name")
     @classmethod

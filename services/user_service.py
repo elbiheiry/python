@@ -5,6 +5,7 @@ from models.user import User
 from schemas.user import UserCreate, UserUpdate
 from schemas.common import PaginatedResponse
 from utilities.pagination import build_paginated_response
+from core.security import hash_password
 
 class UserService(IUserService):
 
@@ -19,7 +20,9 @@ class UserService(IUserService):
         )
 
     def create_user(self, user: UserCreate) -> User:
-        return self.repository.create(user.model_dump())
+        user_data = user.model_dump()
+        user_data["password_hash"] = hash_password(user_data.pop("password"))
+        return self.repository.create(user_data)
 
     def search_users(self, name: str , page: int = 1, page_size: int = 10) -> PaginatedResponse[User]:
         data, total = self.repository.search_users(name, page=page, page_size=page_size)
