@@ -290,3 +290,87 @@ def test_delete_non_existing_post(client):
     assert response.status_code == 404
     assert response.json()["success"] is False
     assert response.json()["message"] == "Post not found"
+
+
+
+def test_get_posts_pagination_across_multiple_pages(client):
+    user = create_user(client)
+    titles = ["Post A", "Post B", "Post C", "Post D", "Post E"]
+
+    for title in titles:
+        create_post(client, user["id"], title=title)
+
+    first_page = client.get("/posts?page=1&page_size=2").json()
+    second_page = client.get("/posts?page=2&page_size=2").json()
+    last_page = client.get("/posts?page=3&page_size=2").json()
+
+    assert [post["title"] for post in first_page["data"]] == ["Post A", "Post B"]
+    assert [post["title"] for post in second_page["data"]] == ["Post C", "Post D"]
+    assert [post["title"] for post in last_page["data"]] == ["Post E"]
+
+    assert first_page["pagination"] == {
+        "page": 1,
+        "page_size": 2,
+        "total_items": 5,
+        "total_pages": 3,
+        "has_next": True,
+        "has_previous": False,
+    }
+    assert second_page["pagination"]["has_next"] is True
+    assert second_page["pagination"]["has_previous"] is True
+    assert last_page["pagination"]["has_next"] is False
+    assert last_page["pagination"]["has_previous"] is True
+
+
+def test_search_posts_pagination(client):
+    user = create_user(client)
+    titles = [
+        "FastAPI Guide One",
+        "FastAPI Guide Two",
+        "FastAPI Guide Three",
+        "SQLAlchemy Basics",
+    ]
+
+    for title in titles:
+        create_post(client, user["id"], title=title)
+
+    response = client.get("/posts/search?title=FASTAPI&page=2&page_size=2")
+
+    assert response.status_code == 200
+    data = response.json()
+
+    assert [post["title"] for post in data["data"]] == ["FastAPI Guide Three"]
+    assert data["pagination"]["total_items"] == 3
+    assert data["pagination"]["page"] == 2
+    assert data["pagination"]["page_size"] == 2
+    assert data["pagination"]["total_pages"] == 2
+    assert data["pagination"]["has_next"] is False
+    assert data["pagination"]["has_previous"] is True
+
+
+def test_get_posts_page_out_of_range_returns_empty_data(client):
+    user = create_user(client)
+    create_post(client, user["id"], title="Only Post")
+
+    response = client.get("/posts?page=2&page_size=1")
+
+    assert response.status_code == 200
+    data = response.json()
+
+    assert data["data"] == []
+    assert data["pagination"]["total_items"] == 1
+    assert data["pagination"]["total_pages"] == 1
+    assert data["pagination"]["has_next"] is False
+    assert data["pagination"]["has_previous"] is True
+
+
+def test_get_posts_rejects_invalid_pagination_parameters(client):
+    invalid_queries = [
+        "/posts?page=0",
+        "/posts?page_size=0",
+        "/posts?page_size=101",
+    ]
+
+    for query in invalid_queries:
+        response = client.get(query)
+        assert response.status_code == 422
