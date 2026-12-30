@@ -2,7 +2,6 @@ from fastapi import HTTPException
 
 from interfaces.post_repository_interface import IPostRepository
 from interfaces.post_service_interface import IPostService
-from interfaces.user_repository_interface import IUserRepository
 from models.user import User
 from models.post import Post
 from schemas.post import PostCreate, PostUpdate
@@ -14,10 +13,8 @@ class PostService(IPostService):
     def __init__(
         self,
         repository: IPostRepository,
-        user_repository: IUserRepository,
     ):
         self.repository = repository
-        self.user_repository = user_repository
 
     def get_posts(self, page: int = 1, page_size: int = 10) -> PaginatedResponse[Post]:
         data, total = self.repository.get_all(page, page_size)
