@@ -374,3 +374,64 @@ def test_get_posts_rejects_invalid_pagination_parameters(client):
     for query in invalid_queries:
         response = client.get(query)
         assert response.status_code == 422
+
+
+
+def test_get_posts_avoids_n_plus_one_queries(client, test_session_local):
+    from sqlalchemy import event
+
+    for index in range(5):
+        user = create_user(
+            client,
+            name=f"User {index}",
+            email=f"user{index}@example.com",
+        )
+        create_post(client, user["id"], title=f"Post {index}")
+
+    statements = []
+
+    def count_selects(conn, cursor, statement, parameters, context, executemany):
+        if statement.lstrip().upper().startswith("SELECT"):
+            statements.append(statement)
+
+    engine = test_session_local.kw["bind"]
+    event.listen(engine, "before_cursor_execute", count_selects)
+    try:
+        response = client.get("/posts")
+    finally:
+        event.remove(engine, "before_cursor_execute", count_selects)
+
+    assert response.status_code == 200
+    assert len(response.json()["data"]) == 5
+    # One query for posts, one for their users, and one for the total count.
+    assert len(statements) == 3
+
+
+def test_search_posts_avoids_n_plus_one_queries(client, test_session_local):
+    from sqlalchemy import event
+
+    for index in range(5):
+        user = create_user(
+            client,
+            name=f"User {index}",
+            email=f"user{index}@example.com",
+        )
+        create_post(client, user["id"], title=f"Matching Post {index}")
+
+    statements = []
+
+    def count_selects(conn, cursor, statement, parameters, context, executemany):
+        if statement.lstrip().upper().startswith("SELECT"):
+            statements.append(statement)
+
+    engine = test_session_local.kw["bind"]
+    event.listen(engine, "before_cursor_execute", count_selects)
+    try:
+        response = client.get("/posts/search?title=Matching")
+    finally:
+        event.remove(engine, "before_cursor_execute", count_selects)
+
+    assert response.status_code == 200
+    assert len(response.json()["data"]) == 5
+    # Query count stays constant as the number of matching posts grows.
+    assert len(statements) == 3
