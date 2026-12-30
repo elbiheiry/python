@@ -8,6 +8,9 @@ def name_contains_number(name: str) -> None:
     if any(char.isdigit() for char in name):
         raise ValueError("Name cannot contain numbers")
 
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: StrictStr
 
 class UserCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
